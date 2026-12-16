@@ -18,3 +18,5 @@ print(train_set.data[99])
 print(train_set.data[99].shape)
 print(train_set.targets[99])
 print(train_set.data.min().item(), train_set.data.max().item())
+image, label = train_set
+vector = torch.flatten(image)

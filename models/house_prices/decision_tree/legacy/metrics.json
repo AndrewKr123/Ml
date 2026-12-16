@@ -1,0 +1,10 @@
+{
+  "source": "../../comparisons/legacy/metrics.json",
+  "source_key": "decision tree",
+  "metrics": {
+    "mae": 22894.40927401717,
+    "rmse": 36688.19351419471,
+    "mape_pct": 13.274913865483109,
+    "r2": 0.8245154760075563
+  }
+}
