@@ -1,12 +1,14 @@
 import torch
 import matplotlib.pyplot as plt
 
+from mlcourse.paths import DATA
+
 from torchvision.datasets import MNIST
 from torch.utils.data import DataLoader
 import torchvision.transforms as T
 
 train_set = MNIST(
-    '.MNIST',
+    str(DATA / 'mnist'),
     transform=T.ToTensor(),
     train=True,
     download=True

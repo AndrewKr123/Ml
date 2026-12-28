@@ -1,0 +1,17 @@
+{
+  "task": "iris",
+  "seed": 42,
+  "test_size": 0.2,
+  "n_jobs": -1,
+  "cv_splits": 5,
+  "models": [
+    "baseline",
+    "logistic",
+    "svm_linear",
+    "svm_rbf",
+    "decision_tree",
+    "xgboost",
+    "random_forest",
+    "knn"
+  ]
+}

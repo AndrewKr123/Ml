@@ -1,0 +1,19 @@
+{
+  "task": "iris",
+  "family": "deep",
+  "model": "mlp",
+  "protocol": "final",
+  "seed": 42,
+  "test_size": 0.2,
+  "validation_size": 0.2,
+  "hidden_sizes": [16, 8],
+  "dropout": 0.0,
+  "optimizer": "sgd",
+  "learning_rate": 0.01,
+  "momentum": 0.9,
+  "max_epochs": 1000,
+  "patience_train": 50,
+  "patience_val": 40,
+  "min_delta": 0.0001,
+  "standardize_target": false
+}

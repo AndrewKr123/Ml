@@ -1,19 +1,12 @@
-"""Скачивает сырые датасеты Titanic и House Prices с Kaggle через Kaggle API.
+"""Скачивает учебные датасеты в единый каталог data/.
 
-Подготовка (один раз):
-    1. Зайти на https://www.kaggle.com/settings -> API -> Create New Token —
-       скачается файл kaggle.json.
-    2. Положить его в ~/.kaggle/kaggle.json и выставить права: chmod 600 ~/.kaggle/kaggle.json
-    3. Принять правила соревнований (без этого API вернёт 403):
-       https://www.kaggle.com/c/titanic/rules
-       https://www.kaggle.com/c/house-prices-advanced-regression-techniques/rules
+Подготовка Kaggle API:
+1. https://www.kaggle.com/settings -> API -> Create New Token.
+2. Положить kaggle.json в ~/.kaggle/kaggle.json, chmod 600.
+3. Принять правила соревнований Titanic и House Prices.
 
-Запуск:
-    python scripts/download_data.py            # скачает только то, чего ещё нет
-    python scripts/download_data.py --force     # перекачает всё заново
-
-Скрипт идемпотентный: raw-файлы уже лежат в data/*/raw в этом репозитории,
-повторный запуск без --force ничего не скачивает и не портит.
+MNIST скачивается через torchvision, если он установлен. Для этого нужен
+torchvision (опциональная часть deep-зависимостей).
 """
 
 from __future__ import annotations
@@ -22,58 +15,86 @@ import argparse
 import zipfile
 from pathlib import Path
 
+from mlcourse.paths import DATA
+
 COMPETITIONS = {
     "titanic": {
         "slug": "titanic",
-        "dest": Path("data/titanic/raw"),
+        "dest": DATA / "titanic" / "raw",
         "expected_files": ["train.csv", "test.csv", "gender_submission.csv"],
     },
     "house_prices": {
         "slug": "house-prices-advanced-regression-techniques",
-        "dest": Path("data/house_prices/raw"),
+        "dest": DATA / "house_prices" / "raw",
         "expected_files": ["train.csv", "test.csv", "data_description.txt", "sample_submission.csv"],
     },
 }
+MNIST_ROOT = DATA / "mnist"
+MNIST_FILES = [
+    "train-images-idx3-ubyte",
+    "train-labels-idx1-ubyte",
+    "t10k-images-idx3-ubyte",
+    "t10k-labels-idx1-ubyte",
+]
 
 
-def already_downloaded(config: dict) -> bool:
-    return all((config["dest"] / name).exists() for name in config["expected_files"])
+def already_downloaded(files: list[Path]) -> bool:
+    return all(path.exists() for path in files)
 
 
 def download_competition(config: dict, force: bool) -> None:
-    slug, dest = config["slug"], config["dest"]
-
-    if already_downloaded(config) and not force:
+    slug, dest = config["slug"], Path(config["dest"])
+    expected = [dest / name for name in config["expected_files"]]
+    if already_downloaded(expected) and not force:
         print(f"[{slug}] файлы уже на месте в {dest}/, пропускаю (--force для перекачивания).")
         return
 
-    # Импорт внутри функции: kaggle требует валидный kaggle.json уже при импорте модуля,
-    # так что download_data.py --help должен работать даже без настроенных credentials.
     from kaggle.api.kaggle_api_extended import KaggleApi
 
     dest.mkdir(parents=True, exist_ok=True)
     api = KaggleApi()
     api.authenticate()
-
     print(f"[{slug}] скачиваю в {dest}/ ...")
     api.competition_download_files(slug, path=str(dest))
-
-    zip_path = dest / f"{slug}.zip"
-    if zip_path.exists():
-        with zipfile.ZipFile(zip_path) as archive:
-            archive.extractall(dest)
-        zip_path.unlink()
-
+    archive = dest / f"{slug}.zip"
+    if archive.exists():
+        with zipfile.ZipFile(archive) as zip_file:
+            zip_file.extractall(dest)
+        archive.unlink()
     print(f"[{slug}] готово.")
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--force", action="store_true", help="перекачать датасеты, даже если они уже есть")
-    args = parser.parse_args()
+def download_mnist(force: bool) -> None:
+    raw_dir = MNIST_ROOT / "MNIST" / "raw"
+    expected = [raw_dir / name for name in MNIST_FILES]
+    if already_downloaded(expected) and not force:
+        print(f"[mnist] файлы уже на месте в {raw_dir}/, пропускаю (--force для перекачивания).")
+        return
+    try:
+        from torchvision.datasets import MNIST
+    except ImportError:
+        print(
+            "[mnist] torchvision не установлен. Установите deep-зависимости "
+            "или скачайте MNIST в data/mnist/MNIST/raw."
+        )
+        return
+    for train in (True, False):
+        MNIST(root=str(MNIST_ROOT), train=train, download=True)
+    print(f"[mnist] готово: {raw_dir}")
 
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("--force", action="store_true", help="перекачать датасеты")
+    parser.add_argument("--skip-mnist", action="store_true", help="не скачивать MNIST")
+    args = parser.parse_args()
     for config in COMPETITIONS.values():
         download_competition(config, force=args.force)
+    if not args.skip_mnist:
+        download_mnist(force=args.force)
 
 
 if __name__ == "__main__":

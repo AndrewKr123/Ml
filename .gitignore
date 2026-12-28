@@ -1,4 +1,30 @@
+# Python / окружение
 .venv/
 __pycache__/
+*.py[cod]
 *.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Jupyter
 .ipynb_checkpoints/
+
+# Данные и артефакты не храним в Git
+data/*
+!data/README.md
+artifacts/*
+!artifacts/README.md
+models/
+.MNIST/
+*.joblib
+*.pt
+*.pkl
+*.h5
+
+# Локальные настройки и IDE
+.env
+.DS_Store
+.idea/
+.vscode/

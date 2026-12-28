@@ -3,10 +3,42 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ml-linreg-logreg-course"
-version = "0.1.0"
-description = "Учебный проект: линейная регрессия (House Prices) и логистическая регрессия (Titanic)"
+name = "ml-course"
+version = "0.2.0"
+description = "Учебный проект: классическое и глубокое машинное обучение"
+readme = "README.md"
 requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "scikit-learn",
+    "matplotlib",
+    "seaborn",
+    "statsmodels",
+    "joblib",
+    "xgboost",
+    "lightgbm",
+    "catboost",
+]
+
+[project.optional-dependencies]
+deep = ["torch", "torchvision"]
+notebooks = ["jupyter"]
+dev = ["pytest", "ruff", "nbstripout"]
+
+[project.scripts]
+mlcourse = "mlcourse.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["src*", "utils*", "scripts*"]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
