@@ -101,6 +101,21 @@ python scripts/compare.py
 Он запишет `reports/<task>/leaderboard.md`. Сравнивать числа стоит только внутри
 одной пары `protocol`/`seed`.
 
+
+## Результаты
+
+Полный прогон всех моделей (классика + MLP, `seed=42`) в окружении из
+`requirements.txt`:
+
+- [Iris](reports/iris/leaderboard.md)
+- [Titanic](reports/titanic/leaderboard.md)
+- [House Prices](reports/house_prices/leaderboard.md)
+
+В таблицах модели сгруппированы по `protocol`: `baseline` и `final` сравнивать
+между собой нельзя. Внутри группы `final` у всех моделей, включая MLP, один и тот
+же split и один и тот же preprocessing конкретной задачи. Детальные метрики и
+артефакты отдельных запусков лежат локально в `artifacts/`.
+
 ## Проверки
 
 ```bash
