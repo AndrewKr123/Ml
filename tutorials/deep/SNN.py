@@ -16,6 +16,7 @@ import torch.nn.functional as F
 import torch.optim as optim
 
 from torchvision import transforms as T
+from mlcourse.paths import DATA
 device = "cuda" if torch.cuda.is_available() else "cpu"
 device
 
@@ -29,10 +30,10 @@ transform = T.Compose(
 )
 
 train_dataset = torchvision.datasets.MNIST(
-    'MNIST', train=True, download=True, transform=transform
+    str(DATA / 'mnist'), train=True, download=True, transform=transform
 )
 val_dataset = torchvision.datasets.MNIST(
-    'MNIST', train=False, download=True, transform=transform
+    str(DATA / 'mnist'), train=False, download=True, transform=transform
 )
 
 train_loader = torch.utils.data.DataLoader(
@@ -47,8 +48,8 @@ def train_epoch(model, optimizer, criterion):
     
     model.train()
     for batch_num, (x_batch, y_batch) in enumerate(train_loader):
-        x_batch.to(device)
-        y_batch.to(device)
+        x_batch = x_batch.to(device)
+        y_batch = y_batch.to(device)
         
         optimizer.zero_grad()
         
@@ -72,8 +73,8 @@ def test(model, criterion):
     
     model.eval()
     for batch_num, (x_batch, y_batch) in enumerate(val_loader):
-        x_batch.to(device)
-        y_batch.to(device)
+        x_batch = x_batch.to(device)
+        y_batch = y_batch.to(device)
         
         with torch.no_grad():
             logits = model(x_batch)
@@ -120,7 +121,7 @@ def train(model, optimizer, criterion, n_epochs, batch_size):
         train_log.extend(train_loss)
         train_acc_log.extend(train_acc)
         
-        steps = train_dataset.train_labels.shape[0] / batch_size
+        steps = len(train_dataset) / batch_size
         
         val_log.append((steps * (epoch + 1), np.mean(val_loss)))
         val_acc_log.append((steps * (epoch + 1), np.mean(val_acc)))
@@ -133,7 +134,7 @@ def train(model, optimizer, criterion, n_epochs, batch_size):
         'val_logloss': val_log[-1], 'val_accuracy': val_acc_log[-1]
     }
 
-INP_SHAPE = np.prod(images.shape[1:])
+INP_SHAPE = int(np.prod(train_dataset.data.shape[1:]))
 INP_SHAPE
 
 class LeNet(nn.Module):
